@@ -1,5 +1,6 @@
 "use client";
 
+import PostByline from "@/components/post/PostByline";
 import Image from "next/image";
 import { EllipsisVertical, MapPin, PlusIcon, Trash2, Flag } from "lucide-react";
 import Header from "@/components/global/header";
@@ -17,6 +18,10 @@ import { Toast } from "@/components/ui/toast";
 import { useAuthStore } from "@/store/authStore";
 import ConfirmDeleteModal from "@/components/global/ConfirmDeleteModal";
 import ReportModal from "@/components/global/ReportModal";
+import { FileText, Link2, Megaphone } from "lucide-react";
+import ShareFrameModal from "@/components/share/ShareFrameModal";
+import HelpHint from "@/components/help/HelpHint";
+import { useAccessControl } from "@/providers/AccessControlProvider";
 import { getPostCoverUrl, isPostCoverVideo, hasPostMedia } from "@/lib/postMedia";
 
 const FALLBACK_IMAGE_URL =
@@ -65,6 +70,8 @@ export default function FrameDetailPage() {
   const [isRemovePostModalOpen, setIsRemovePostModalOpen] = useState(false);
   const [postToRemove, setPostToRemove] = useState<string | null>(null);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const { executeWithCheck } = useAccessControl();
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -302,6 +309,14 @@ export default function FrameDetailPage() {
 
     updateFrameMutation.mutate({ targetFrameId: frameId, payload });
   };
+
+  const frameLocation = [frame?.city, frame?.state, frame?.country].filter(Boolean).join(", ");
+  const frameCover = frame?.cover?.location || getPostCoverUrl(framePosts[0], "") || FALLBACK_IMAGE_URL;
+  const sharePhotos = framePosts.map((p) => ({
+    id: p._id,
+    url: getPostCoverUrl(p, "") || FALLBACK_IMAGE_URL,
+    caption: p.caption ?? "",
+  }));
 
   return (
     <div className="min-h-screen backdrop-blur-3xl bg-blur-15">
@@ -595,6 +610,39 @@ export default function FrameDetailPage() {
           </div>
         </h1>
 
+        {!isLoading && !isError && framePosts.length > 0 && (
+          <div className="mx-auto mb-4 flex max-w-[1400px] flex-wrap items-center gap-2 px-6">
+            <button
+              onClick={() => executeWithCheck(() => setShareOpen(true), { isPendingAllowed: true })}
+              className="flex h-10 items-center gap-2 rounded-full bg-gray-900 px-4 text-sm font-semibold text-white transition hover:bg-black"
+            >
+              <Link2 className="h-4 w-4" /> Share with client
+            </button>
+            <button
+              onClick={() => executeWithCheck(() => router.push(`/proposal/${frameId}`), { isPendingAllowed: true })}
+              className="flex h-10 items-center gap-2 rounded-full border border-gray-300 bg-white px-4 text-sm font-semibold transition hover:border-gray-900"
+            >
+              <FileText className="h-4 w-4" /> Proposal
+            </button>
+            <button
+              onClick={() =>
+                executeWithCheck(() => {
+                  const q = new URLSearchParams({
+                    photo: frameCover,
+                    location: frameLocation,
+                    caption: frameDetails?.title ?? "",
+                  });
+                  router.push(`/studio?${q.toString()}`);
+                }, { isPendingAllowed: true })
+              }
+              className="flex h-10 items-center gap-2 rounded-full border border-gray-300 bg-white px-4 text-sm font-semibold transition hover:border-gray-900"
+            >
+              <Megaphone className="h-4 w-4" /> Marketing kit
+            </button>
+            <HelpHint topic="Frames" question="How do I share this Frame with a client?" className="ml-auto" />
+          </div>
+        )}
+
         <div className="max-w-[1400px] mx-auto">
           {isFramePostsLoading ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 auto-rows-[120px] gap-6">
@@ -645,6 +693,8 @@ export default function FrameDetailPage() {
                       className="object-cover"
                     />
 
+                    <PostByline item={post} compact />
+
                     {isVideo && (
                       <div className="absolute bottom-3 right-3 z-10 flex items-center justify-center w-7 h-7 rounded-full bg-black/60 backdrop-blur-md text-white shadow-md">
                         <svg className="w-3.5 h-3.5 fill-current ml-0.5" viewBox="0 0 24 24">
@@ -674,6 +724,13 @@ export default function FrameDetailPage() {
           )}
         </div>
       </div>
+
+      <ShareFrameModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        frame={{ id: frameId, title: frameDetails?.title ?? "Frame", location: frameLocation, cover: frameCover }}
+        photos={sharePhotos}
+      />
 
       <ReportModal
         isOpen={isReportModalOpen}

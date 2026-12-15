@@ -12,6 +12,7 @@ import { getApiErrorMessage } from "@/lib/apiError";
 import { getFeaturedPostsApi, getPostsApi } from "@/services/postApi";
 import { getFramesApi } from "@/services/frameApi";
 import { usePostStore } from "@/store/PostStore";
+import PostByline from "@/components/post/PostByline";
 import { getPostCoverUrl, isPostCoverVideo, hasPostMedia, getPostMediaList } from "@/lib/postMedia";
 
 const FEED_PAGE_LIMIT = 10;
@@ -78,26 +79,27 @@ const SliderFrameCard = React.memo(function SliderFrameCard({
         }}
       />
 
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/70 via-black/25 to-transparent" />
       {/* Card Content */}
-      <div className="absolute inset-0 p-4 flex flex-col justify-between z-10 pointer-events-none">
-        <span className="text-white text-2xl font-bold drop-shadow-md">
-          {frame.totalPosts > 99 ? `${frame.totalPosts}+` : frame.totalPosts}
+      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-4">
+        <span className="flex w-fit items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+          <Layers className="h-3 w-3" />
+          {frame.totalPosts > 99 ? `${frame.totalPosts}+` : frame.totalPosts} photos
         </span>
-        <span className="text-sm text-gray-200 font-medium drop-shadow-sm truncate max-w-[240px]">
+        <span className="max-w-[230px] truncate text-lg font-bold capitalize text-white drop-shadow-md">
           {frame.title || "Untitled Frame"}
         </span>
       </div>
 
-      {/* Bottom Right Button */}
       <button
         type="button"
         onClick={(event) => {
           event.stopPropagation();
           onClick();
         }}
-        className="absolute bottom-3 right-3 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full w-9 h-9 flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition z-10"
+        className="absolute bottom-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/25 shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-white active:scale-95 [&>svg]:text-white hover:[&>svg]:text-[#0000FE]"
       >
-        <ArrowRight className="w-5 h-5 text-white font-bold" />
+        <ArrowRight className="h-5 w-5" />
       </button>
     </div>
   );
@@ -130,89 +132,38 @@ const FrameGridCard = React.memo(function FrameGridCard({
   return (
     <div
       onClick={onClick}
-      className="relative overflow-hidden cursor-pointer rounded-[49.26px] shadow-[0_10px_25px_rgba(0,0,0,0.35)] w-[254px] h-[254px] bg-gray-100 hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] contain-paint transform-gpu"
+      className="group relative h-[254px] w-[254px] cursor-pointer"
       style={{ contentVisibility: "auto", containIntrinsicSize: "254px 254px" }}
     >
-      {!isLoaded && (
-        <div className="absolute inset-0 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 animate-pulse z-0" />
-      )}
-      {/* Background Outer Frame Image */}
-      <Image
-        src={imgSrc}
-        alt={frame.title || "Frame"}
-        fill
-        sizes="254px"
-        priority={index < 4}
-        loading={index < 4 ? "eager" : "lazy"}
-        decoding="async"
-        className={`object-cover transition-all duration-700 ease-out will-change-[filter,opacity,transform] ${
-          isLoaded
-            ? "opacity-100 blur-0 scale-100"
-            : "opacity-0 blur-lg scale-105"
-        }`}
-        onLoad={() => setIsLoaded(true)}
-        onError={() => {
-          if (imgSrc !== FRAME_COVER_FALLBACK_URL) {
-            setImgSrc(FRAME_COVER_FALLBACK_URL);
-          }
-        }}
-      />
-
-      {/* Middle Frame Layer */}
-      <div className="absolute inset-6 rounded-[40px] border-4 border-black/40 overflow-hidden pointer-events-none">
+      {/* stacked photos peeking out behind the cover */}
+      <div className="absolute inset-[14px] -rotate-[7deg] rounded-[34px] bg-cover bg-center opacity-70 shadow-md ring-4 ring-white transition duration-500 group-hover:-rotate-[11deg]" style={{ backgroundImage: `url("${imgSrc}")` }} />
+      <div className="absolute inset-[14px] rotate-[5deg] rounded-[34px] bg-cover bg-center opacity-85 shadow-md ring-4 ring-white transition duration-500 group-hover:rotate-[9deg]" style={{ backgroundImage: `url("${imgSrc}")` }} />
+      <div className="absolute inset-[10px] overflow-hidden rounded-[34px] bg-gray-200 shadow-[0_14px_30px_rgba(0,0,0,0.3)] ring-4 ring-white transition duration-500 group-hover:-translate-y-1">
+        {!isLoaded && <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200" />}
         <Image
           src={imgSrc}
-          alt={`${frame.title || "Frame"} inner`}
+          alt={frame.title || "Frame"}
           fill
-          sizes="206px"
-          loading="lazy"
+          sizes="254px"
+          priority={index < 4}
+          loading={index < 4 ? "eager" : "lazy"}
           decoding="async"
-          className={`object-cover transition-all duration-700 ease-out will-change-[filter,opacity,transform] ${
-            isLoaded
-              ? "opacity-90 blur-0 scale-100"
-              : "opacity-0 blur-lg scale-105"
-          }`}
+          className={`object-cover transition-all duration-700 ease-out group-hover:scale-[1.07] ${isLoaded ? "opacity-100 blur-0" : "opacity-0 blur-lg"}`}
+          onLoad={() => setIsLoaded(true)}
           onError={() => {
-            if (imgSrc !== FRAME_COVER_FALLBACK_URL) {
-              setImgSrc(FRAME_COVER_FALLBACK_URL);
-            }
+            if (imgSrc !== FRAME_COVER_FALLBACK_URL) setImgSrc(FRAME_COVER_FALLBACK_URL);
           }}
         />
-      </div>
-
-      <div className="absolute inset-0 rounded-[49.26px] shadow-[inset_0_0_0_8px_rgba(0,0,0,0.35)] pointer-events-none" />
-
-      {/* Center Frame Layer */}
-      <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
-        <div className="relative w-[170px] h-[170px] rounded-[30px] overflow-hidden border border-white/20">
-          <Image
-            src={imgSrc}
-            fill
-            sizes="170px"
-            loading="lazy"
-            decoding="async"
-            alt={`${frame.title || "Frame"} preview`}
-            className={`object-cover transition-all duration-700 ease-out will-change-[filter,opacity,transform] ${
-              isLoaded
-                ? "opacity-80 blur-0 scale-100"
-                : "opacity-0 blur-lg scale-105"
-            }`}
-            onError={() => {
-              if (imgSrc !== FRAME_COVER_FALLBACK_URL) {
-                setImgSrc(FRAME_COVER_FALLBACK_URL);
-              }
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Frame Text Info */}
-      <div className="absolute inset-0 flex pt-34 flex-col items-center text-white bg-[#00000056] pointer-events-none z-10">
-        <div className="text-3xl font-bold drop-shadow-md">
-          {frame.totalPosts > 99 ? `${frame.totalPosts}+` : frame.totalPosts}
-        </div>
-        <div className="text-sm mt-1 px-3 text-center capitalize drop-shadow-sm font-medium truncate max-w-[200px]">
-          {frame.title || "Untitled Frame"}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold text-gray-900 shadow">
+          <Layers className="h-3 w-3" />
+          {frame.totalPosts > 99 ? `${frame.totalPosts}+` : frame.totalPosts} photos
+        </span>
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 text-white">
+          <p className="line-clamp-2 text-[15px] font-bold capitalize leading-tight drop-shadow">{frame.title || "Untitled Frame"}</p>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/25 backdrop-blur-md transition group-hover:bg-white group-hover:text-[#0000FE]">
+            <ArrowRight className="h-4 w-4" />
+          </span>
         </div>
       </div>
     </div>
@@ -271,7 +222,7 @@ const PostGridCard = React.memo(function PostGridCard({
   return (
     <div
       onClick={onClick}
-      className={`relative overflow-hidden rounded-[28px] bg-gray-100 shadow-xl hover:shadow-2xl transition duration-300 transform-gpu hover:scale-[1.01] contain-paint ${
+      className={`group relative overflow-hidden rounded-[28px] bg-gray-100 shadow-[0_8px_24px_rgba(15,23,42,0.18)] ring-1 ring-black/5 hover:shadow-[0_18px_40px_rgba(0,0,254,0.22)] transition duration-300 transform-gpu hover:-translate-y-1 contain-paint ${
         isTall ? "row-span-2" : "row-span-3"
       }`}
       style={{
@@ -290,7 +241,7 @@ const PostGridCard = React.memo(function PostGridCard({
         priority={index < 4}
         loading={index < 4 ? "eager" : "lazy"}
         decoding="async"
-        className={`object-cover transition-all duration-700 ease-out will-change-[filter,opacity,transform] ${
+        className={`object-cover transition-all duration-700 ease-out will-change-[filter,opacity,transform] group-hover:scale-[1.06] ${
           isLoaded
             ? "opacity-100 blur-0 scale-100"
             : "opacity-0 blur-lg scale-105"
@@ -302,6 +253,8 @@ const PostGridCard = React.memo(function PostGridCard({
           }
         }}
       />
+
+      <PostByline item={item} />
 
       {/* Multi-Media Count Badge */}
       {mediaCount > 1 && (

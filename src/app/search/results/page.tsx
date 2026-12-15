@@ -1,5 +1,6 @@
 "use client";
 
+import PostByline from "@/components/post/PostByline";
 import Image from "next/image";
 import { ChevronLeft, Layers } from "lucide-react";
 import { useMemo, useState, Suspense, useEffect, useRef } from "react";
@@ -231,6 +232,7 @@ function SearchResultsContent() {
               sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
             />
             <div className="absolute inset-0 bg-black/10" />
+            <PostByline item={{ _id: item.id, location: (item as any).location }} compact />
 
             {/* Multi-Media Count Badge */}
             {typeof item.mediaCount === "number" && item.mediaCount > 1 && (

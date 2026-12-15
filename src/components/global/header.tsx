@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Home, BarChart3, Globe, Lock, Pin, Sparkles, Settings, LogOut, LogIn, ChevronRight, FileText, Frame, FolderPlus, CloudCog } from "lucide-react";
+import { Home, BarChart3, Globe, Lock, Pin, Sparkles, Settings, LogOut, LogIn, ChevronRight, FileText, Frame, FolderPlus, CloudCog, Wand2, Palette, Link2, X } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import NotificationModal from "./notification-modal";
 import CreatePostTypeModal from "@/components/createpost/CreatePostTypeModal";
@@ -15,6 +15,7 @@ import { useAccessControl } from "@/providers/AccessControlProvider";
 import { useNotificationStore } from "@/store/notificationStore";
 import { getUnreadNotificationsCountApi } from "@/services/notificationApi";
 import type { LucideIcon } from "lucide-react";
+import HelpHint from "@/components/help/HelpHint";
 
 type SidebarMenuItem = {
   icon: LucideIcon;
@@ -115,6 +116,9 @@ export default function Header({ title, subtitle }: { title?: string, subtitle?:
     { icon: Lock, label: "Private frames", hasArrow: true, route: "/Profile?tab=frames&visibility=private", func: () => setIsFrameType("private"), title: "Create Post", subtitle: "Shared with everyone.", },
     { icon: Pin, label: "Personal Storage", hasArrow: true, route: "/Profile?tab=space", func: () => setIsFrameType("personal"), title: "Create Post", subtitle: "Shared with everyone.", },
     { icon: Sparkles, label: "AI Content generator", hasArrow: false, route: "/AiGenerator", title: "Create Post", subtitle: "Shared with everyone.", },
+    { icon: Wand2, label: "Marketing Studio", hasArrow: false, route: "/studio", title: "Marketing Studio", subtitle: "Branded creatives." },
+    { icon: Link2, label: "Client Boards", hasArrow: false, route: "/shared", title: "Client Boards", subtitle: "Private client links." },
+    { icon: Palette, label: "Brand Kit", hasArrow: false, route: "/brand", title: "Brand Kit", subtitle: "Logo and contact info." },
     { icon: Settings, label: "Settings", hasArrow: false, title: "Create Post", subtitle: "Shared with everyone.", route: "/settings" },
   ];
 
@@ -285,6 +289,8 @@ export default function Header({ title, subtitle }: { title?: string, subtitle?:
             <div className="flex items-center gap-6" >
 
 
+              <HelpHint topic={title || headerTitle} />
+
               {/* Search button */}
               <button
                 onClick={() => router.push("/search")}
@@ -327,15 +333,27 @@ export default function Header({ title, subtitle }: { title?: string, subtitle?:
       </header>
 
       {isMenuOpen && (
-        <div
+        <aside
           ref={megaMenuRef}
-          className="fixed  top-16 md:top-20 left-0 right-0 z-[60]    rounded-b-3xl animate-[slideDown_0.3s_ease-out] overflow-y-auto max-h-[90vh] md:max-h-none"
+          className="fixed inset-y-0 left-0 z-[60] flex h-dvh w-[300px] max-w-[85vw] flex-col bg-white shadow-2xl animate-[slideInLeft_0.28s_ease-out]"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="flex flex-col md:flex-row min-h-auto  md:h-[32em]">
-            {/* Left Sidebar */}
-            <div className="w-full md:w-[20em] bg-gray-50 md:rounded-b-3xl border-b md:border-b-0 md:border-r border-gray-200 overflow-y-auto scrollbar-hidden shrink-0">
-              <div className="p-4 md:p-6 space-y-1 md:space-y-2">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-gray-100 px-5 md:h-20">
+            <div className="flex items-center gap-3">
+              <Image src="/images/menu.png" alt="" height={36} width={36} />
+              <span className="text-lg font-extrabold text-gray-900">Menu</span>
+            </div>
+            <button
+              onClick={() => setIsMenuOpen(false)}
+              aria-label="Close menu"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-900"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto scrollbar-hidden">
+            <div className="space-y-1 p-3 md:p-4">
                 {sidebarItems.map((item, index) => {
                   const Icon = item.icon;
                   const handleClick = (e: React.MouseEvent) => {
@@ -387,115 +405,9 @@ export default function Header({ title, subtitle }: { title?: string, subtitle?:
                     </button>
                   );
                 })}
-              </div>
-            </div>
-
-            {/* Right Content Area */}
-            <div className="flex-1  flex flex-col items-center justify-center  md:rounded-br-3xl overflow-hidden min-h-[300px]">
-              {/* <div className="w-full p-4 md:p-7 flex flex-col h-full">
-                
-                <div className="flex flex-col sm:flex-row gap-3 md:gap-6 mb-6 hidden">
-                  <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                    {contentCards.map((card, index) => {
-                      return (
-                        <button
-                          onClick={() => handleCardClick(card.route)}
-                          key={index}
-                          className="flex-1 bg-[#FAFAFA] rounded-xl sm:rounded-full p-2 items-center shadow-sm hover:shadow-md transition-all cursor-pointer border border-gray-100 group"
-                        >
-                          <div className="flex items-center text-left gap-3  sm:gap-1">
-                            <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-blue-100 border border-blue-300 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                              <Image
-                                src={card.image}
-                                alt={card.title}
-                                width={20}
-                                height={20}
-                                className="object-contain"
-                              />
-                            </div>
-                            <div className="pr-2 ml-2">
-                              <h3 className="font-bold text-gray-900 text-xs md:text-sm">{card.title}</h3>
-                              <p className="text-[10px] md:text-[12px] text-gray-500 line-clamp-1">{card.subtitle}</p>
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="hidden">
-                    <Image
-                      src={user?.profilePicture?.location || user?.profilePicture || "/images/person.png"}
-                      alt="User"
-                      width={50}
-                      height={50}
-                      className="rounded-full border-[3px] border-blue-600 object-cover h-[50px] w-[50px]"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex-1 flex flex-col justify-center">
-                  {isFrameType ? (
-                    <div className="flex flex-col items-center gap-4 py-4">
-                     
-                      <div className="w-full overflow-x-auto scrollbar-hidden pb-2">
-                        <div className="flex md:justify-center items-center gap-4 md:gap-6 px-4 md:px-0">
-                          {frames.map((frame, idx) => (
-                            <div key={`${frame.id}-${idx}`} className="shrink-0 flex flex-col items-center">
-                              <div className={`relative ${isFrameType === 'personal' ? 'w-[100px] h-[100px] md:w-[120px] md:h-[120px]' : 'w-[80px] h-[80px] md:w-[100px] md:h-[100px]'} rounded-[20px] md:rounded-[24px] overflow-hidden shadow-md group`}>
-                                <Image
-                                  src={frame.image}
-                                  alt={frame.name}
-                                  fill
-                                  className="object-cover group-hover:scale-105 transition-transform"
-                                />
-                                {isFrameType === "personal" && (
-                                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                    <div className="w-10 h-10 md:w-14 md:h-14 backdrop-blur-md rounded-full bg-white/20 flex items-center justify-center">
-                                      <Image src="/images/solarlock.png" alt="Lock" width={20} height={20} className="md:w-6 md:h-6" />
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                              <p className="mt-2 text-[10px] md:text-xs text-center text-black font-medium truncate w-[80px] md:w-[100px]">
-                                {frame.name}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => {
-                          const tab = isFrameType === "personal" ? "space" : "frames";
-                          const visibility = isFrameType === "private" ? "private" : "public";
-                          const route = tab === "space" ? "/Profile?tab=space" : `/Profile?tab=frames&visibility=${visibility}`;
-                          router.push(route);
-                          setIsMenuOpen(false);
-                          setIsFrameType(null);
-                        }}
-                        className="px-8 py-2 text-sm font-semibold bg-[#F5F5F5] hover:bg-gray-200 transition-colors rounded-full"
-                      >
-                        See All
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex-1 flex items-center justify-center min-h-[200px] mt-[2.4em]">
-                      <div className="relative w-full max-w-full px-6">
-                        <Image
-                          src="/images/menuimage.png"
-                          alt="Menu Preview"
-                          height={1000}
-                          width={1000}
-                          className="object-contain w-full drop-shadow-2xl"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div> */}
             </div>
           </div>
-        </div>
+        </aside>
       )}
 
       {/* Notification Modal */}

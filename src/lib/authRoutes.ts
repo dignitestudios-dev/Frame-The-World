@@ -13,6 +13,7 @@ export const AUTH_ROUTE_PREFIXES = [
   "/subscription",
   "/review-plan",
   "/setup-completed",
+  "/b", // public client board (no app chrome)
 ] as const;
 
 export function isAuthRoute(pathname: string): boolean {

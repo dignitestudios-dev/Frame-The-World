@@ -13,21 +13,18 @@ const CREATE_ACTIONS = [
   {
     image: "/images/icons/one.png",
     title: "Create Post",
-    subtitle: "Shared with everyone.",
     route: "/Createdpost",
     iconClass: "bg-blue-100 border-blue-300",
   },
   {
     image: "/images/icons/two.png",
     title: "Create Frames",
-    subtitle: "Shared with everyone.",
     route: "/CreateFrames",
     iconClass: "bg-purple-100 border-purple-300",
   },
   {
     image: "/images/icons/three.png",
     title: "Create Personal Storage",
-    subtitle: "Save before posting.",
     route: "/CreatePersonalStorage",
     iconClass: "bg-blue-100 border-blue-300",
   },
@@ -60,12 +57,12 @@ export default function StickyCreateBar() {
         isOpen={isPostTypeModalOpen}
         onClose={() => setIsPostTypeModalOpen(false)}
       />
-      <div aria-hidden className="h-[84px] shrink-0 md:h-[80px]" />
+      <div aria-hidden className="h-[64px] shrink-0" />
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 flex justify-center bg-transparent px-2 pb-2 md:pb-2.5"
+        className="fixed bottom-0 left-0 right-0 z-40 flex justify-center bg-transparent px-2 pb-2"
         aria-label="Quick create actions"
       >
-        <div className="flex w-fit max-w-full items-stretch gap-1 rounded-full border border-gray-100 bg-white px-1.5 py-1.5 shadow-[0_-2px_20px_rgba(0,0,0,0.08)] md:gap-2 md:rounded-8xl md:px-2 md:py-2">
+        <div className="flex w-fit max-w-full items-center gap-0.5 rounded-full border border-white/60 bg-white/55 p-1 shadow-[0_8px_30px_rgba(15,23,42,0.18)] ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150 md:gap-1">
           {CREATE_ACTIONS.map((action) => {
             const isActive = pathname.startsWith(action.route);
             return (
@@ -73,35 +70,16 @@ export default function StickyCreateBar() {
                 key={action.route}
                 type="button"
                 onClick={() => handleClick(action.route)}
-                className={`flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1 transition-all active:scale-[0.98] md:flex-row md:gap-2.5 md:rounded-2xl md:px-2.5 md:py-1.5 md:text-left ${
-                  isActive
-                    ? "bg-blue-50"
-                    : "hover:bg-gray-50"
+                className={`flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 transition-all active:scale-[0.97] md:gap-2 md:px-3.5 ${
+                  isActive ? "bg-white/90 shadow-sm" : "hover:bg-white/60"
                 }`}
               >
-                <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border md:h-11 md:w-11 ${action.iconClass}`}
-                >
-                  <Image
-                    src={action.image}
-                    alt=""
-                    width={20}
-                    height={20}
-                    className="object-contain"
-                  />
-                </div>
-                <div className="min-w-0 text-center md:text-left">
-                  <p
-                    className={`truncate text-[11px] font-bold leading-tight md:text-sm ${
-                      isActive ? "text-blue-600" : "text-gray-900"
-                    }`}
-                  >
-                    {action.title}
-                  </p>
-                  <p className="line-clamp-2 text-[9px] leading-tight text-gray-500 md:truncate md:text-xs">
-                    {action.subtitle}
-                  </p>
-                </div>
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${action.iconClass}`}>
+                  <Image src={action.image} alt="" width={15} height={15} className="object-contain" />
+                </span>
+                <span className={`truncate text-[11px] font-semibold md:text-[13px] ${isActive ? "text-blue-600" : "text-gray-900"}`}>
+                  {action.title}
+                </span>
               </button>
             );
           })}

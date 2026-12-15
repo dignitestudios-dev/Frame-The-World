@@ -41,6 +41,10 @@ import { Toast } from "@/components/ui/toast";
 import { useQuery as useInsightsQuery } from "@tanstack/react-query";
 import { getPostInsightsApi } from "@/services/postApi";
 import OwnPostView from "./OwnPostView";
+import CommentsPanel from "@/components/post/CommentsPanel";
+import PostByline from "@/components/post/PostByline";
+import HelpHint from "@/components/help/HelpHint";
+import { Megaphone } from "lucide-react";
 import PostMediaCarousel from "@/components/post/PostMediaCarousel";
 import { getPostMediaList, getPostCoverUrl, isPostCoverVideo, isMediaItemVideo } from "@/lib/postMedia";
 
@@ -767,9 +771,34 @@ function PostDetailsContent() {
               </div>
             </div>
           </div>
+          {currentPostId && (
+            <section className="rounded-[28px] border border-gray-100 bg-white shadow-sm">
+              <div className="flex items-center justify-end gap-2 px-4 pt-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    executeWithCheck(() => {
+                      const q = new URLSearchParams({
+                        photo: imageUrl,
+                        caption: currentPost?.caption ?? "",
+                        location: locationText ?? "",
+                      });
+                      router.push(`/studio?${q.toString()}`);
+                    }, { isPendingAllowed: true })
+                  }
+                  className="flex h-8 items-center gap-1.5 rounded-full border border-gray-300 px-3 text-xs font-semibold transition hover:border-gray-900"
+                >
+                  <Megaphone className="h-3.5 w-3.5" /> Create marketing kit
+                </button>
+                <HelpHint topic="Comments" question="How do comments and replies work?" />
+              </div>
+              <CommentsPanel postId={currentPostId} className="max-h-[560px]" />
+            </section>
+          )}
         </div>
 
         <div>
+
           <h3 className="text-lg font-semibold mb-6">More related to explore!</h3>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 auto-rows-[120px] gap-6">
@@ -805,6 +834,7 @@ function PostDetailsContent() {
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-110"
                     />
+                    <PostByline item={post} compact />
                     {relatedMediaCount > 1 && (
                       <div className="absolute top-3 right-3 z-10 flex items-center gap-1 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-[11px] font-semibold shadow-md pointer-events-none">
                         <Layers className="w-3.5 h-3.5" />
